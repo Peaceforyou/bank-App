@@ -21,11 +21,11 @@ public class ProductService {
         this.productRepository = productRepository;
     }
     @Transactional(readOnly = false)
-    public void save(Product product) {
+    public Product save(Product product) {
         if (productRepository.existsByName(product.getName())) {
             throw new ProductAlreadyExistException("Product already exists");
         }
-        productRepository.save(product);
+        return productRepository.save(product);
     }
 
     @Transactional(readOnly = false)
@@ -42,9 +42,8 @@ public class ProductService {
 
 
     public Product find(Long id) {
-        Product product = productRepository.findById(id).orElseThrow(
+        return productRepository.findById(id).orElseThrow(
                 () -> new ProductNotFoundException("Product not found with id: " + id));
-        return product;
     }
 
     @Transactional
