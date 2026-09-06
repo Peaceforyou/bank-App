@@ -1,63 +1,80 @@
 package com.sorokin.client_processing.services;
 
-
-import com.sorokin.client_processing.exceptions.ProductAlreadyExistException;
-import com.sorokin.client_processing.exceptions.ProductNotFoundException;
+import com.sorokin.client_processing.DTO.ProductAddRequest;
+import com.sorokin.client_processing.DTO.ProductResponse;
+import com.sorokin.client_processing.config.MessageTemplates;
+import com.sorokin.client_processing.mapper.ProductMapper;
 import com.sorokin.client_processing.models.Product;
 import com.sorokin.client_processing.repositories.ProductRepository;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
-@Transactional(readOnly = true)
+@Slf4j
+@RequiredArgsConstructor
 public class ProductService {
-    ProductRepository productRepository;
 
-    @Autowired
-    public ProductService(ProductRepository productRepository) {
-        this.productRepository = productRepository;
-    }
-    @Transactional(readOnly = false)
-    public void save(Product product) {
-        if (productRepository.existsByName(product.getName())) {
-            throw new ProductAlreadyExistException("Product already exists");
+    private final ProductRepository productRepository;
+    private final ProductMapper productMapper;
+    private final MessageTemplates messageTemplates;
+
+    @Transactional
+    public ProductResponse save(ProductAddRequest request) {
+        ProductResponse productResponse = null;
+        try {
+            var product = buildProduct(request);
+            if (!productRepository.existsByName(product.getName())) {
+                productResponse = productMapper.mapToProductResponse(productRepository.save(product));
+            } else productResponse = ProductResponse.builder().errorMessage("Product already exists").build();
+
+        } catch (Exception e) {
+            log.error("Error while saving to database: {}", e.getMessage());
+            productResponse = ProductResponse.builder().errorMessage(e.getMessage()).build();
         }
-        productRepository.save(product);
-    }
-
-    @Transactional(readOnly = false)
-    public void remove(Long id) {
-        if (!productRepository.existsById(id)) {
-            throw new ProductNotFoundException("Product not found with id: " + id);
-        }
-        productRepository.deleteById(id);
-    }
-
-    public List<Product> findAll() {
-        return productRepository.findAll();
-    }
-
-
-    public Product find(Long id) {
-        Product product = productRepository.findById(id).orElseThrow(
-                () -> new ProductNotFoundException("Product not found with id: " + id));
-        return product;
+        return productResponse;
     }
 
     @Transactional
-    public Product update(Long id, String newName) {
-        Product product = productRepository.findById(id)
-                .orElseThrow(() -> new ProductNotFoundException("Product not found with id: " + id));
+    public ProductResponse remove(Long id) {
+        ProductResponse productResponse = new ProductResponse();
+        if (productRepository.existsById(id)) {
+            productRepository.deleteById(id);
+        } else productResponse.setErrorMessage(messageTemplates.get("product-was-not-found"));
+        return productResponse;
+    }
 
-        product.setName(newName);
-        return productRepository.save(product);
+    public List<ProductResponse> findAll() {
+        return productRepository.findAll().stream().map(productMapper::mapToProductResponse).toList();
     }
 
 
+    public ProductResponse find(Long id) {
+        var product = productRepository.findById(id);
+        return product.isPresent() ? productMapper.mapToProductResponse(product.get()) : buildErrorMessage("product-was-not-found");
+    }
 
+    @Transactional
+    public ProductResponse update(Long id, String newName) {
+        var product = productRepository.findById(id);
+        if (product.isPresent()) {
+            product.get().setName(newName);
+            return productMapper.mapToProductResponse(productRepository.save(product.get()));
+        }
+        return buildErrorMessage("product-was-not-found");
+    }
 
+    private Product buildProduct(ProductAddRequest request) {
+        return Product.builder()
+                .key(request.getKey())
+                .name(request.getName())
+                .build();
+    }
 
+    private ProductResponse buildErrorMessage(String message) {
+        return ProductResponse.builder().errorMessage(messageTemplates.get(message)).build();
+    }
 }

@@ -1,30 +1,25 @@
 package com.sorokin.client_processing.kafka.producers;
 
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sorokin.client_processing.DTO.ClientProductEvent;
-import com.sorokin.client_processing.enums.ProductKey;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
-import java.time.LocalDate;
-
 @Component
+@Slf4j
+@RequiredArgsConstructor
 public class ClientProductProducer {
 
-//    KafkaTemplate<String, Object> kafkaTemplate;
-//
-//    @Autowired
-//    public ClientProductProducer(KafkaTemplate<String, Object> kafkaTemplate) {
-//        this.kafkaTemplate = kafkaTemplate;
-//    }
+    private final KafkaTemplate<String, ClientProductEvent> kafkaTemplate;
 
     public void send(ClientProductEvent clientProductEvent) {
-//        kafkaTemplate.send(clientProductEvent.getProductKey().getTopic(),clientProductEvent);
-        System.out.println("KAFKA sent to topic '" + clientProductEvent.getProductKey().getTopic() + "': " + clientProductEvent);
+        try {
+            kafkaTemplate.send(clientProductEvent.getProductKey().getTopic(), clientProductEvent);
+            log.info("01_CLIENT_PRODUCT_01: Event is sent to topic: {}", clientProductEvent);
+        } catch (Exception e) {
+            log.error("01_CLIENT_PRODUCT_02: Failed while sending event to topic: {}", e.getMessage());
+        }
     }
 
 

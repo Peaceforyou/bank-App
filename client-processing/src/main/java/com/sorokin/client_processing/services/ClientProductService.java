@@ -31,45 +31,36 @@ public class ClientProductService {
     }
 
     @Transactional
-    public  void openProduct(Long productId,String clientId) {
-        Product product;
-        try {
-            product  = productService.find(productId);
-        } catch (ProductNotFoundException e) {
-            throw new ProductNotFoundException(e.getMessage());
+    public void openProduct(Long productId, String clientId) {
+        var product = productService.find(productId);
+
+        if (product.getErrorMessage() != null) {
+            throw new ProductNotFoundException(product.getErrorMessage());
         }
 
-        if (clientProductRepository.existsByProductIdAndClientId(productId,clientId)){
+        if (clientProductRepository.existsByProductIdAndClientId(productId, clientId)) {
             throw new ClientProductException("Client already own this product");
         }
 
+        clientProductRepository.save(buildClientProduct(productId, clientId));
+        clientProductProducer.send(buildClientProductEvent(product.getProduct(), clientId));
+    }
 
-        ClientProduct clientProduct = ClientProduct.builder().openDate(LocalDate.now())
+    private ClientProduct buildClientProduct(Long productId, String clientId) {
+        return ClientProduct.builder()
                 .productId(productId)
-                .clientId(clientId.toString())
+                .clientId(clientId)
                 .status(ProductStatus.ACTIVE)
                 .openDate(LocalDate.now())
                 .build();
-        clientProductRepository.save(clientProduct);
-
-
-        ClientProductEvent clientProductEvent = ClientProductEvent.builder().clientId(clientId.toString())
-                .productId(productId).
-                productKey(product.getKey())
-                .openDate(LocalDate.now()).
-                build();
-        clientProductProducer.send(clientProductEvent);
-
-
-
-
-
-
-
-
     }
 
-
-
-
+    private ClientProductEvent buildClientProductEvent(Product product, String clientId) {
+        return ClientProductEvent.builder()
+                .clientId(clientId)
+                .productId(product.getId())
+                .productKey(product.getKey())
+                .openDate(LocalDate.now())
+                .build();
+    }
 }

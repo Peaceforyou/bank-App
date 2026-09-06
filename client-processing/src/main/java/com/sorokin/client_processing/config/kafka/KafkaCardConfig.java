@@ -11,8 +11,8 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.core.*;
 
 @Configuration
-@EnableConfigurationProperties(KafkaConfig.KafkaCardProperties.class)
-public class KafkaConfig {
+@EnableConfigurationProperties(KafkaCardConfig.KafkaCardProperties.class)
+public class KafkaCardConfig {
 
     @Bean
     public ProducerFactory<String, CardCreationEvent> buildProducerFactory(KafkaCardProperties kafkaCardProperties) {
@@ -23,7 +23,7 @@ public class KafkaConfig {
     public KafkaTemplate<String,CardCreationEvent> buildKafkaTemplate(ProducerFactory<String,CardCreationEvent> producerFactory, @Value("${card.topic}") String cardTopic)  {
         var template = new KafkaTemplate<>(producerFactory);
         template.setDefaultTopic(cardTopic);
-        return new KafkaTemplate<>(producerFactory);
+        return template;
     }
 
 
