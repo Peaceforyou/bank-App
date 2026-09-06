@@ -36,18 +36,18 @@ class ClientServiceTest {
 
     @BeforeEach
     void init() {
-         request = ClientRegistrationRequest.builder()
+        request = ClientRegistrationRequest.builder()
                 .firstName("Max")
                 .middleName("Alexandrovich")
                 .lastName("Kon")
-                 .dateOfBirth(Date.valueOf("1990-05-15"))
+                .dateOfBirth(Date.valueOf("1990-05-15"))
                 .documentType(DocumentType.INT_PASSPORT)
                 .documentId("72 5678901")
                 .documentPrefix("72")
                 .documentSuffix("17")
                 .build();
 
-         user = User.builder()
+        user = User.builder()
                 .login("Max123")
                 .password("hashed_password")
                 .email("max@mail.ru")
@@ -69,13 +69,13 @@ class ClientServiceTest {
 
     @DisplayName("Should register client")
     @Test
-    void shouldGenerateClientIdAndSave(){
+    void shouldGenerateClientIdAndSave() {
 
         when(clientRepository.existsByDocumentId(any())).thenReturn(false);
         when(clientRepository.count()).thenReturn(0L);
         when(clientRepository.save(any(Client.class))).thenAnswer(ans -> ans.getArgument(0));
 
-        Client result = service.registerClient(request,user);
+        Client result = service.registerClient(request, user);
 
 
         assertAll(
@@ -91,4 +91,5 @@ class ClientServiceTest {
                 () -> assertEquals(request.getDocumentSuffix(), result.getDocumentSuffix()),
                 () -> assertEquals(user, result.getUser())
         );
-}}
+    }
+}

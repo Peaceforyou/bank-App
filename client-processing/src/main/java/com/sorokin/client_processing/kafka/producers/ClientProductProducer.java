@@ -15,15 +15,15 @@ import java.time.LocalDate;
 @Component
 public class ClientProductProducer {
 
-    KafkaTemplate<String, Object> kafkaTemplate;
-
-    @Autowired
-    public ClientProductProducer(KafkaTemplate<String, Object> kafkaTemplate) {
-        this.kafkaTemplate = kafkaTemplate;
-    }
+//    KafkaTemplate<String, Object> kafkaTemplate;
+//
+//    @Autowired
+//    public ClientProductProducer(KafkaTemplate<String, Object> kafkaTemplate) {
+//        this.kafkaTemplate = kafkaTemplate;
+//    }
 
     public void send(ClientProductEvent clientProductEvent) {
-        kafkaTemplate.send(clientProductEvent.getProductKey().getTopic(),clientProductEvent);
+//        kafkaTemplate.send(clientProductEvent.getProductKey().getTopic(),clientProductEvent);
         System.out.println("KAFKA sent to topic '" + clientProductEvent.getProductKey().getTopic() + "': " + clientProductEvent);
     }
 

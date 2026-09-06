@@ -12,7 +12,6 @@ import lombok.NoArgsConstructor;
 public class CardOpenRequest {
 
     private String clientId;
-
     private String paymentSystem;
 
 }

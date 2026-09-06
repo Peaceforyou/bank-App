@@ -1,0 +1,4 @@
+messages:
+  templates:
+    card-creation-processing: Card creation is processing
+    card-creation-failed: Card creation failed

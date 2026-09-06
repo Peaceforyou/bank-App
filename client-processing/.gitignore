@@ -18,11 +18,7 @@ target/
 *.iws
 *.iml
 *.ipr
-.env.properties
 
-### Local configuration ###
-application-dev.yaml
-src/main/resources/application-dev.yaml
 
 ### NetBeans ###
 /nbproject/private/

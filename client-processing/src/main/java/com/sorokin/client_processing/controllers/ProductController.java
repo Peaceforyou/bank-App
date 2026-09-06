@@ -9,6 +9,7 @@ import com.sorokin.client_processing.models.ClientProduct;
 import com.sorokin.client_processing.models.Product;
 import com.sorokin.client_processing.services.ClientProductService;
 import com.sorokin.client_processing.services.ProductService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,17 +20,11 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/products")
+@RequiredArgsConstructor
 public class ProductController {
+
     private final ProductService productService;
     private final ClientProductService clientProductService;
-
-    @Autowired
-    public ProductController(ProductService productService, ClientProductService clientProductService) {
-        this.productService = productService;
-        this.clientProductService = clientProductService;
-    }
-
-
 
     @GetMapping()
     public ResponseEntity<List<Product>> products() {
@@ -46,7 +41,6 @@ public class ProductController {
             return ResponseEntity.notFound().build();
         }
     }
-
 
     @PostMapping()
     public ResponseEntity<String> addProduct(@RequestBody ProductAddRequest request) {
