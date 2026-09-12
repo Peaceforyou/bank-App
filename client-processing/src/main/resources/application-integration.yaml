@@ -1,0 +1,24 @@
+card:
+  kafka:
+    properties:
+      bootstrap-servers: ${KAFKA_CARD_BOOTSTRAP_SERVERS}
+      producer:
+        key-serializer: org.apache.kafka.common.serialization.StringSerializer
+        value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+        properties:
+          spring.json.trusted.packages: "*"
+          spring.json.add.type.headers: false
+  topic: clients_card
+
+client-product:
+  kafka:
+    properties:
+      bootstrap-servers: ${KAFKA_CLIENT_PRODUCT_BOOTSTRAP_SERVERS}
+      producer:
+        key-serializer: org.apache.kafka.common.serialization.StringSerializer
+        value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+        properties:
+          spring.json.trusted.packages: "*"
+          spring.json.add.type.headers: false
+
+

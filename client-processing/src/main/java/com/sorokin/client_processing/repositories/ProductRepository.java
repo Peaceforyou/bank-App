@@ -7,9 +7,12 @@ import org.springframework.stereotype.Repository;
 import java.util.Optional;
 
 @Repository
-public interface ProductRepository extends JpaRepository<Product,Long> {
-    public boolean existsByName(String name);
-    public Optional<Product> findById(Long id);
-    public void deleteById(Long id);
-    public boolean existsById(Long id);
+public interface ProductRepository extends JpaRepository<Product, Long> {
+    boolean existsByName(String name);
+
+    Optional<Product> findById(Long id);
+
+    void deleteById(Long id);
+
+    boolean existsById(Long id);
 }

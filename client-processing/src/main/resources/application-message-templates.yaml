@@ -1,0 +1,9 @@
+messages:
+  templates:
+    card-creation-processing: Card creation is processing
+    card-creation-failed: Card creation failed
+
+
+    product-created: Product was successfully created
+    product-was-not-created: Product was not created
+    product-was-not-found: Product was not found
